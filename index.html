@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trip Hanoi 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: teman jalan yang sigap — singkat, hangat, jelas di HP sambil berdiri di jalan
+   IDEA: tiket boarding + buku catatan perjalanan bersama
+   PICTURE: jadwal hari ini itu sendiri, dengan jam besar menggantung dan centang bersama
+   COLOUR and TYPE: merah bendera Vietnam dominan, kuning bintang aksen, putih; Be Vietnam Pro
+   LAYOUT: pita rute di atas, tab lengket, satu kolom tenang hingga 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160d0d);--ink:light-dark(#1d1414,#f6eded);--mut:light-dark(#6d5d5d,#b9a6a6);--red:#c8102e;--redd:light-dark(#a00d25,#e2344f);--yel:#ffc72c;--card:light-dark(#fff6f3,#231515);--line:light-dark(#efdcd8,#3a2424);--ok:light-dark(#137a43,#4fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--red);color:#fff;padding:22px 0 26px}
+.route{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:.02em}
+.route i{flex:1;border-top:2px dashed rgba(255,255,255,.55);height:0}
+.route b{background:var(--yel);color:#3a1a00;border-radius:6px;padding:2px 8px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:16px 0 6px;text-wrap:balance}
+.sub{opacity:.92;margin:0}
+.me{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.me select{background:#fff;color:#1d1414}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px}
+nav a{flex:1;text-align:center;padding:13px 4px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--redd);border-color:var(--red)}
+section{padding:20px 0 60px}section[hidden]{display:none}
+h2{font-size:22px;margin:22px 0 10px;line-height:1.2}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;min-width:74px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;line-height:1.25}
+.days button small{display:block;color:var(--mut);font-size:13px}
+.days button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}.days button[aria-pressed=true] small{color:#ffe7ea}
+.days button.today::after{content:"hari ini";display:block;font-size:13px;font-weight:700;color:var(--yel)}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 14px}.bar span{display:block;height:100%;background:var(--ok);transition:width .4s}
+ol.stops{list-style:none;margin:0;padding:0}
+.stops li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.t{font-weight:800;font-size:20px;color:var(--redd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.t:empty::before{content:"•";color:var(--mut)}
+.what b{display:block;font-weight:600;line-height:1.3}.what small{color:var(--mut);font-size:13px}
+.done .what b{text-decoration:line-through;color:var(--mut)}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:20px;color:transparent}
+.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.price{white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.who{display:flex;justify-content:space-between;gap:8px;align-items:center}.who b{font-size:18px}
+.st{font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.st.aman{background:#d9f5e5;color:#0d5a31}.st.jalan{background:#fff1c7;color:#6b4a00}.st.tolong{background:var(--red);color:#fff}.st.none{background:var(--line);color:var(--mut)}
+.muted{color:var(--mut);font-size:14px}
+form{display:grid;gap:10px}
+label{font-weight:600;font-size:14px;display:grid;gap:4px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:44px;border:0;border-radius:10px;background:var(--red);color:#fff;font:inherit;font-weight:700;padding:10px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--redd);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills label{display:flex;align-items:center;gap:6px;font-weight:500;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px}.pills input{width:auto;min-height:0}
+.big{font-size:clamp(28px,6vw,38px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.exp .amt{font-weight:700;text-align:right}
+.del{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;padding:6px 0;text-align:right;min-height:32px}
+.bal{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.pos{color:var(--ok);font-weight:700}.neg{color:var(--redd);font-weight:700}
+.note{background:#fff1c7;color:#4a3300;border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0}
+.sos{display:flex;gap:8px;flex-wrap:wrap}.sos span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.act{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:6px;font-weight:500;font-size:13px;color:var(--mut)}
+.act label{display:flex;align-items:center;gap:6px}.act input{width:118px;min-height:38px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.dif{font-size:13px;font-weight:700;white-space:nowrap}
+.extra .what b{color:var(--mut)}
+.bring{background:light-dark(#eaf6ee,#10251a);border:1px solid light-dark(#cfe8d7,#1f3d2c);border-radius:16px;padding:6px 16px 10px;margin:4px 0 14px}
+.bring h3{font-size:15px;margin:10px 0 2px;color:light-dark(#145c36,#7fdca6)}
+.brow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid light-dark(#d7ecdf,#1c3627)}
+.brow:last-of-type{border-bottom:0}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ico.pas{background:#0f4d33;color:#f2d27a}.ico.dom{background:#8a5a2b}.ico.org{background:#2f5f9e}
+.brow b{display:block;font-weight:600;line-height:1.3}.brow small{color:var(--mut);font-size:13px}
+.brow.done b{text-decoration:line-through;color:var(--mut)}.brow.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.brow .chk{background:var(--bg)}
+.bring textarea{margin:2px 0 4px;min-height:84px;resize:vertical;background:var(--bg);font-size:16px;line-height:1.45}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bar.over span{background:var(--red)}
+.others{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+@media(max-width:600px){.stops li{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}.t{font-size:17px}.row{grid-template-columns:1fr}}
+</style><script>window.dbReady=new Promise((res,rej)=>{window.__dbRes=res;window.__dbRej=rej;setTimeout(()=>rej(new Error("timeout")),15000)});</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,setDoc,deleteDoc,addDoc} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyC7rngesyaGSAm-EpJFHpEMqBdAvcuoyZE",authDomain:"trip-vietnam.firebaseapp.com",projectId:"trip-vietnam",storageBucket:"trip-vietnam.firebasestorage.app",messagingSenderId:"686568183788",appId:"1:686568183788:web:e27c9c9957f124792dd2c9"};
+try{
+ const app=initializeApp(firebaseConfig);
+ let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=initializeFirestore(app,{})}
+ const wrapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+ const docRef=p=>{const r=doc(fs,p);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(n,e)=>onSnapshot(r,s=>n(wrapDoc(s)),e)}};
+ const colRef=p=>{const r=collection(fs,p);return{doc:id=>docRef(p+"/"+id),add:d=>addDoc(r,d),onSnapshot:(n,e)=>onSnapshot(r,s=>n({docs:s.docs.map(wrapDoc),metadata:s.metadata}),e)}};
+ window.__dbRes({doc:docRef,collection:colRef});
+}catch(e){window.__dbRej(e)}
+</script>
+</head><body>
+<header><div class="wrap">
+  <div class="route" aria-label="Rute DPS, SIN, HAN, Sapa"><span>DPS</span><i></i><span>SIN</span><i></i><b>HAN</b><i></i><span>SAPA</span></div>
+  <h1>Hanoi &amp; Sapa, 23–29 Januari 2027</h1>
+  <p class="sub" id="status">Berempat · semua harga per orang dalam rupiah</p>
+  <div class="me"><label for="meSel" style="font-weight:600">Saya:</label><select id="meSel" style="width:auto"><option value="">Pilih nama…</option></select></div>
+</div></header>
+<div class="wrap">
+  <div id="banner"></div>
+  <section id="v-jadwal">
+    <div class="days" id="days" role="group" aria-label="Pilih hari"></div>
+    <div class="dayhead"><h2 id="dayTitle"></h2><span class="muted" id="dayCost"></span></div>
+    <div class="bar" title="Kegiatan yang sudah dicentang"><span id="dayBar" style="width:0"></span></div>
+    <div class="card" id="daySum"></div>
+    <div class="bring" id="bring"></div>
+    <ol class="stops" id="stops"></ol>
+    <p class="muted">Isi kolom "Habis" dengan biaya sebenarnya, kosongkan kalau belum. Centang dan isian dibagikan ke semua anggota. Estimasi total per orang: <b id="tot"></b> (di luar tiket pesawat).</p>
+  </section>
+  <section id="v-setup" hidden>
+    <h2>Siapa saja yang ikut?</h2>
+    <p>Isi nama 4 anggota sekali saja, nanti semua orang melihat daftar yang sama.</p>
+    <form id="setupForm" class="card"><div class="grid" id="setupIn"></div><button class="btn">Simpan anggota</button></form>
+  </section>
+</div>
+<script>
+{
+const DAYS=[
+{d:"2027-01-23",t:"Berangkat ke Hanoi",s:[["04.00","Berangkat dari rumah Ipan",0],["07.20","Boarding pesawat keberangkatan",0],["10.10","Tiba di Singapura, transit 4 jam 40 menit",0],["14.50","Boarding ke Hanoi",0],["17.30","Tiba di Bandara Noi Bai",0],["","Bus ekspres bandara ke Old Quarter",40000],["19.40","Tiba di Old Quarter, check-in Airbnb",375000],["","Jalan-jalan Old Quarter & makan malam",150000]]},
+{d:"2027-01-24",t:"Ha Long Bay",s:[["05.30","Bangun & bersiap",0],["","Sarapan sebelum berangkat",50000],["07.00","Cruise Ha Long",800000],["","Minuman selama di cruise",100000],["20.50","Tiba kembali di Old Quarter",0],["","Makan malam sambil explore",100000],["","Packing untuk ke Sapa",0]]},
+{d:"2027-01-25",t:"Hanoi ke Sapa",s:[["","Sarapan sebelum berangkat",150000],["08.00","Check-out Airbnb, siap dijemput",0],["09.00","Bus ke Sapa",330000],["17.00","Tiba di Sapa",0],["17.30","Check-in hotel Sapa",322000],["","Foto di Sun Plaza & Danau Sapa, makan malam",200000]]},
+{d:"2027-01-26",t:"Fansipan",s:[["","Grab untuk transportasi hari ini",50000],["07.00","Sarapan di luar",100000],["08.00","Fansipan sampai ±13.00",800000],["13.00","Turun, makan siang",100000],["","Explore Sapa",0],["19.00","Makan malam",100000]]},
+{d:"2027-01-27",t:"Sapa ke Hanoi",s:[["","Sarapan sebelum berangkat",100000],["08.00","Check-out hotel, siap dijemput",0],["09.00","Bus ke Hanoi",330000],["17.00","Tiba di Hanoi",0],["17.30","Check-in penginapan Hanoi",320000],["19.00","Makan malam",200000]]},
+{d:"2027-01-28",t:"Hari bebas di Hanoi",s:[["","Grab untuk transportasi hari ini",50000],["08.00","Bangun & sarapan",100000],["","Keliling tempat wisata bertiket",150000],["","Makan siang",100000],["","Belanja oleh-oleh",500000],["","Makan malam",100000]]},
+{d:"2027-01-29",t:"Pulang",s:[["08.00","Bangun & makan pagi–siang",150000],["12.00","Selesai packing",0],["13.00","Check-out, ke halte bus",0],["","Bus ke Bandara Noi Bai",50000],["18.20","Penerbangan pulang",0],["23.15","Tiba di Changi, transit 9 jam 15 menit",0],["","Makan selama transit",250000],["08.20","Boarding ke Bali",0],["11.15","Tiba di Bali",0]]}];
+const ICO={pas:'<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c1.4 1.2 1.4 6 0 7.2M12 6.4c-1.4 1.2-1.4 6 0 7.2M9 17.5h6"/></svg>',
+ dom:'<svg viewBox="0 0 24 24"><path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3M4 7.5A2.5 2.5 0 0 1 6.5 5H17v2.5M20 10H6.5A2.5 2.5 0 0 1 4 7.5M20 10v6h-4a3 3 0 0 1 0-6z"/></svg>',
+ org:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg>'};
+const BRING=[["pas","Paspor Indonesia","jangan lupa, wajib dibawa"],["dom","Dompet","uang Rp & ₫, kartu"],["org","Barang pribadi","tulis daftarnya di bawah"]];
+const HARI=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"x";
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return"baru saja";if(m<60)return m+" menit lalu";const h=Math.round(m/60);return h<24?h+" jam lalu":Math.round(h/24)+" hari lalu"};
+const todayVN=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
+const dayCost=d=>d.s.reduce((a,x)=>a+x[2],0);
+const BUDGET=DAYS.reduce((a,d)=>a+dayCost(d),0);
+let sel=Math.max(0,DAYS.findIndex(d=>d.d===todayVN));
+let S={priv:{items:{},checks:{}},members:[],checks:{},checkins:{},expenses:[],meet:null,rate:null};
+let me="";try{me=localStorage.getItem("trip-me")||""}catch(e){}
+let db=null,readOnly=false;
+
+/* status line */
+{const start=new Date("2027-01-23T00:00:00+07:00"),end=new Date("2027-01-30T00:00:00+07:00"),now=new Date();
+ let txt;if(now<start){const n=Math.ceil((start-now)/864e5);txt=n+" hari lagi berangkat · berempat"}else if(now<end){txt="Hari ke-"+(DAYS.findIndex(d=>d.d===todayVN)+1)+" perjalanan"}else txt="Perjalanan selesai · semoga seru!";
+ $("status").textContent=txt+" · harga per orang dalam rupiah";}
+$("tot").textContent=rp(BUDGET);
+
+function banner(msg){$("banner").innerHTML=msg?`<div class="note">${esc(msg)}</div>`:""}
+function fail(e){if(e&&e.code==="permission-denied"){banner("Data ditolak oleh aturan Firebase. Cek bagian Rules di Firestore.");return}if(e&&e.code==="invalid_argument"){readOnly=true;banner("Kamu hanya bisa melihat. Minta pemilik halaman mengundangmu sebagai Editor agar bisa mengisi.");renderAll()}else if(e&&e.code==="quota_exceeded"){banner("Penyimpanan penuh. Hapus beberapa catatan lama.")}else banner("Gagal menyimpan, coba lagi sebentar.")}
+async function write(fn){if(!db){banner("Penyimpanan bersama belum tersambung.");return false}try{await fn();return true}catch(e){fail(e);return false}}
+function needMe(){if(!me){banner("Pilih namamu dulu di bagian atas (Saya:).");$("meSel").focus();return true}return false}
+
+/* routing */
+function route(){let v="jadwal";
+ const setup=db&&S.loaded&&S.members.length<2&&!readOnly;
+ for(const k of ["jadwal","setup"])$("v-"+k).hidden=setup?k!=="setup":k!==v;}
+addEventListener("hashchange",route);
+
+/* jadwal */
+function renderDays(){$("days").innerHTML=DAYS.map((d,i)=>{const dt=new Date(d.d+"T12:00:00+07:00");return`<button type="button" aria-pressed="${i===sel}" data-i="${i}" class="${d.d===todayVN?"today":""}">Hari ${i+1}<small>${HARI[dt.getUTCDay()]}, ${dt.getUTCDate()} Jan</small></button>`}).join("")}
+let typing=false,pending=false,pers={};
+const P=()=>(me&&pers[slug(me)])||{items:{},checks:{},notes:""};
+const daySpent=(items,n)=>Object.entries(items).reduce((a,[k,v])=>a+((k.startsWith("d"+n+"s")||k==="d"+n+"x")&&typeof v==="number"?v:0),0);
+const RPV=()=>S.rate||0.75;const vnd=n=>Math.round(n/RPV());const dong=n=>vnd(n).toLocaleString("id-ID")+" ₫";
+const both=n=>`${rp(n)} <span class="muted">/ ${dong(n)}</span>`;
+function actInput(id,plan){const v=P().items[id],has=typeof v==="number";let dif="";
+ if(has&&plan){const df=plan-v;dif=df>=0?`<span class="dif pos">${df?"sisa "+rp(df)+" / "+dong(df):"pas"}</span>`:`<span class="dif neg">lebih ${rp(-df)} / ${dong(-df)}</span>`}
+ const dis=me&&!readOnly?"":"disabled";
+ return`<div class="act"><label>Habis Rp<input data-sid="${id}" data-cur="rp" inputmode="numeric" autocomplete="off" placeholder="${plan?plan.toLocaleString("id-ID"):"0"}" value="${has?v.toLocaleString("id-ID"):""}" ${dis} aria-label="Biaya sebenarnya dalam rupiah"></label><label>₫<input data-sid="${id}" data-cur="vnd" inputmode="numeric" autocomplete="off" placeholder="${plan?vnd(plan).toLocaleString("id-ID"):"0"}" value="${has?vnd(v).toLocaleString("id-ID"):""}" ${dis} aria-label="Biaya sebenarnya dalam dong"></label>${dif}</div>`}
+function renderStops(){if(typing){pending=true;return}
+ const d=DAYS[sel],n=sel+1;$("dayTitle").textContent=d.t;const c=dayCost(d);$("dayCost").textContent=c?"maks "+rp(c)+" / "+dong(c)+" per orang":"";
+ let done=0;
+ renderBring();
+ $("stops").innerHTML=d.s.map((x,j)=>{const id=`d${n}s${j+1}`,own=x[2]>0,k=own?P().checks[id]:S.checks[id];if(k)done++;
+  const meta=own?`<span class="price">patokan ${rp(x[2])} / ${dong(x[2])}</span> · catatan ${esc(me||"pribadi")}`:(k?`dicentang ${esc(k.by||"")} · ${ago(k.at)}`:"checklist bersama");
+  const dis=own?(!me||readOnly):readOnly;
+  return`<li class="${k?"done":""}"><span class="t">${esc(x[0])}</span><span class="what"><b>${esc(x[1])}</b><small>${meta}</small>${own?actInput(id,x[2]):""}</span><button class="chk" data-id="${id}" data-own="${own?1:""}" aria-label="${k?"Batalkan centang":"Tandai sudah"}: ${esc(x[1])}" ${dis?"disabled":""}>✓</button></li>`}).join("")+
+  `<li class="extra"><span class="t"></span><span class="what"><b>Pengeluaran lain hari ini</b><small>di luar rencana, mis. jajan atau ojek</small>${actInput(`d${n}x`,0)}</span><span></span></li>`;
+ $("dayBar").style.width=(d.s.length?done/d.s.length*100:0)+"%";renderDaySum()}
+function renderBring(){const n=sel+1,dis=!me||readOnly,ta=$("bNotes");
+ if(ta&&document.activeElement===ta){$("bring").querySelectorAll(".brow").forEach((r,j)=>{const k=P().checks[`d${n}p${j+1}`];r.classList.toggle("done",!!k)});return}
+ $("bring").innerHTML=`<h3>Sebelum keluar, cek dulu${me?" · "+esc(me):""}</h3>`+BRING.map((b,j)=>{const id=`d${n}p${j+1}`,k=P().checks[id];
+  return`<div class="brow ${k?"done":""}"><span class="ico ${b[0]}" aria-hidden="true">${ICO[b[0]]}</span><span><b>${b[1]}</b><small>${b[2]}</small></span><button class="chk" data-id="${id}" data-own="1" aria-label="${k?"Batalkan centang":"Tandai sudah"}: ${b[1]}" ${dis?"disabled":""}>✓</button></div>`}).join("")+
+  `<label class="sr" for="bNotes" style="font-size:13px;color:var(--mut);font-weight:500">Daftar barang pribadi${me?" "+esc(me):""} (berlaku untuk semua hari)</label><textarea id="bNotes" maxlength="1500" placeholder="${me?"mis. charger, power bank, jaket tebal untuk Sapa, obat pribadi, sikat gigi":"Pilih namamu dulu di bagian atas"}" ${dis?"disabled":""}></textarea>`;
+ $("bNotes").value=P().notes||""}
+function renderDaySum(){const n=sel+1,plan=dayCost(DAYS[sel]),el=$("daySum");
+ if(!me){el.innerHTML=`<div class="muted">Pilih namamu di bagian atas (Saya:) untuk membuka catatan pengeluaranmu sendiri.</div>`;return}
+ const it=P().items,sp=daySpent(it,n),df=plan-sp,all=DAYS.reduce((a,_,i)=>a+daySpent(it,i+1),0);
+ el.innerHTML=`<div class="sumrow"><div><div class="muted">${esc(me)} sudah keluar hari ini</div><div class="big">${rp(sp)}</div><div class="muted">${dong(sp)}</div></div><div style="text-align:right"><div class="muted">maks ${both(plan)}</div><div class="${df>=0?"pos":"neg"}" style="font-size:18px">${df>=0?"Sisa "+rp(df):"Lewat "+rp(-df)}</div><div class="muted">${dong(Math.abs(df))}</div></div></div>
+ <div class="bar ${df<0?"over":""}" style="margin:10px 0 4px"><span style="width:${plan?Math.min(100,sp/plan*100):sp?100:0}%"></span></div>
+ <div class="muted">Seluruh trip: ${rp(all)} dari ${rp(BUDGET)} (${dong(BUDGET)}) · kurs 1 ₫ = Rp${String(RPV()).replace(".",",")} · catatan milik ${esc(me)}</div>`}
+let saving=Promise.resolve();
+function savePriv(){const name=me,body={name,items:{...P().items},checks:{...P().checks},notes:P().notes||""};pers[slug(name)]=body;
+ saving=saving.then(()=>write(()=>db.doc("personal/"+slug(name)).set(body)))}
+$("stops").addEventListener("focusin",e=>{if(e.target.matches("input[data-sid]"))typing=true});
+$("stops").addEventListener("focusout",e=>{if(e.target.matches("input[data-sid]")){typing=false;if(pending){pending=false;setTimeout(renderStops,0)}}});
+$("stops").addEventListener("input",e=>{const t=e.target;if(!t.matches("input[data-sid]"))return;const d=t.value.replace(/\D/g,"");t.value=d?(+d).toLocaleString("id-ID"):"";
+ const o=t.closest(".act").querySelector(`input[data-cur=${t.dataset.cur==="rp"?"vnd":"rp"}]`);if(o)o.value=d?(t.dataset.cur==="rp"?vnd(+d):Math.round(+d*RPV())).toLocaleString("id-ID"):""});
+$("stops").addEventListener("change",e=>{const t=e.target;if(!t.matches("input[data-sid]")||needMe())return;
+ const d=t.value.replace(/\D/g,""),items={...P().items};if(d)items[t.dataset.sid]=t.dataset.cur==="vnd"?Math.round(+d*RPV()):+d;else delete items[t.dataset.sid];
+ pers[slug(me)]={...P(),items};pending=true;savePriv();if(!typing){pending=false;renderStops()}});
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sel=+b.dataset.i;renderDays();renderStops()});
+$("bring").addEventListener("change",e=>{if(e.target.id!=="bNotes"||needMe())return;pers[slug(me)]={...P(),notes:e.target.value.slice(0,1500)};savePriv()});
+const onChk=e=>{const b=e.target.closest(".chk");if(!b)return;const id=b.dataset.id;
+ if(b.dataset.own){if(needMe())return;const checks={...P().checks};if(checks[id])delete checks[id];else checks[id]={at:Date.now()};pers[slug(me)]={...P(),checks};renderStops();savePriv();return}
+ if(needMe())return;const ref=db&&db.doc("checks/"+id);
+ write(()=>S.checks[id]?ref.delete():ref.set({by:me,at:Date.now()}))};
+$("stops").addEventListener("click",onChk);$("bring").addEventListener("click",onChk);
+/* anggota */
+function renderMembers(){const opts=S.members.map(n=>`<option ${n===me?"selected":""}>${esc(n)}</option>`).join("");
+ $("meSel").innerHTML=`<option value="">Pilih nama…</option>`+opts;
+ $("setupIn").innerHTML=[0,1,2,3].map(i=>`<label>Anggota ${i+1}<input name="m" maxlength="24" value="${esc(S.members[i]||"")}" ${i<2?"required":""}></label>`).join("")}
+$("meSel").addEventListener("change",e=>{me=e.target.value;try{localStorage.setItem("trip-me",me)}catch(_){}banner("");renderAll()});
+$("setupForm").addEventListener("submit",async e=>{e.preventDefault();const names=[...new Set([...e.target.querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean))];
+ if(names.length<2)return;await write(()=>db.doc("trip/members").set({names}))});
+
+
+function renderAll(){renderMembers();renderStops();route();}
+renderDays();renderAll();
+
+/* data bersama */
+(async()=>{
+ db=await window.dbReady.catch(()=>null);
+ if(!db){banner("Penyimpanan bersama belum tersambung. Cek internet lalu muat ulang. Jadwal tetap bisa dibaca.");return}
+ const timer=setTimeout(()=>banner("Data bersama belum bisa dijangkau. Cek koneksi internetmu."),10000);
+ const okSnap=s=>{if(!s.metadata.fromCache){clearTimeout(timer);if(/dijangkau/.test($("banner").textContent))banner("")}};
+ const err=e=>{clearTimeout(timer);banner("Koneksi data terputus. Muat ulang halaman nanti.")};
+ db.doc("trip/members").onSnapshot(s=>{okSnap(s);S.loaded=true;S.members=s.exists?(s.data().names||[]).map(String).slice(0,8):[];if(me&&!S.members.includes(me))me="";renderAll()},err);
+ db.collection("checks").onSnapshot(s=>{S.checks={};s.docs.forEach(d=>S.checks[d.id]=d.data());renderStops()},err);
+ db.collection("personal").onSnapshot(s=>{pers={};s.docs.forEach(d=>{const v=d.data();pers[d.id]={items:{...(v.items||{})},checks:{...(v.checks||{})},notes:typeof v.notes==="string"?v.notes:""}});renderStops()},err);
+ db.doc("trip/settings").onSnapshot(s=>{{const r=s.exists?+s.data().rpv:0;S.rate=r>=0.1&&r<=5?r:null}renderStops()},err);
+ const u=null;
+  renderStops();
+ if(u){const c=await u.can("data.write").catch(()=>null);if(c===false){readOnly=true;banner("Kamu hanya bisa melihat. Minta pemilik halaman mengundangmu sebagai Editor agar bisa mengisi.");renderAll()}}
+})();
+setInterval(renderStops,60000);
+}
+</script></body></html>
