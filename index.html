@@ -84,6 +84,12 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bar.over span{background:var(--red)}
 .others{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.photos{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;margin:18px 0 6px;padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--ink);background:light-dark(#e8f1ff,#0f1d33);border:1px solid light-dark(#c9dcfb,#1f3657);transition:transform .15s}
+.photos:hover{transform:translateY(-1px)}.photos:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#2563c9;color:#fff}
+.pico svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ptxt b{display:block;font-size:17px;line-height:1.3;color:light-dark(#163f84,#9cc2ff)}.ptxt small{color:var(--mut);font-size:13px}
+.parr{font-size:22px;font-weight:700;color:light-dark(#2563c9,#9cc2ff)}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
 @media(max-width:600px){.stops li{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}.t{font-size:17px}.row{grid-template-columns:1fr}}
 </style><script>window.dbReady=new Promise((res,rej)=>{window.__dbRes=res;window.__dbRej=rej;setTimeout(()=>rej(new Error("timeout")),15000)});</script>
@@ -116,6 +122,11 @@ try{
     <div class="card" id="daySum"></div>
     <div class="bring" id="bring"></div>
     <ol class="stops" id="stops"></ol>
+    <a class="photos" href="https://drive.google.com/drive/folders/1ADm4kPahnRHBmIW2riVrhx4mgrSm5slP?usp=sharing" target="_blank" rel="noopener">
+      <span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="3" width="14.5" height="12" rx="2"/><path d="M3 7.5v11a2 2 0 0 0 2 2h11"/><circle cx="11" cy="7.3" r="1.4"/><path d="M6.5 13.2l3.6-3.6 3 3 2.4-2.4 5.5 5.3"/></svg></span>
+      <span class="ptxt"><b>Album foto <span id="photoDay">Hari 1</span></b><small>Upload &amp; lihat foto-foto kita di Google Drive · folder sama untuk Hari 1–7</small></span>
+      <span class="parr" aria-hidden="true">↗</span>
+    </a>
     <p class="muted">Isi kolom "Habis" dengan biaya sebenarnya, kosongkan kalau belum. Centang dan isian dibagikan ke semua anggota. Estimasi total per orang: <b id="tot"></b> (di luar tiket pesawat).</p>
   </section>
   <section id="v-setup" hidden>
@@ -189,7 +200,7 @@ function renderStops(){if(typing){pending=true;return}
   const dis=own?(!me||readOnly):readOnly;
   return`<li class="${k?"done":""}"><span class="t">${esc(x[0])}</span><span class="what"><b>${esc(x[1])}</b><small>${meta}</small>${own?actInput(id,x[2]):""}</span><button class="chk" data-id="${id}" data-own="${own?1:""}" aria-label="${k?"Batalkan centang":"Tandai sudah"}: ${esc(x[1])}" ${dis?"disabled":""}>✓</button></li>`}).join("")+
   `<li class="extra"><span class="t"></span><span class="what"><b>Pengeluaran lain hari ini</b><small>di luar rencana, mis. jajan atau ojek</small>${actInput(`d${n}x`,0)}</span><span></span></li>`;
- $("dayBar").style.width=(d.s.length?done/d.s.length*100:0)+"%";renderDaySum()}
+ $("photoDay").textContent="Hari "+n;$("dayBar").style.width=(d.s.length?done/d.s.length*100:0)+"%";renderDaySum()}
 function renderBring(){const n=sel+1,dis=!me||readOnly,ta=$("bNotes");
  if(ta&&document.activeElement===ta){$("bring").querySelectorAll(".brow").forEach((r,j)=>{const k=P().checks[`d${n}p${j+1}`];r.classList.toggle("done",!!k)});return}
  $("bring").innerHTML=`<h3>Sebelum keluar, cek dulu${me?" · "+esc(me):""}</h3>`+BRING.map((b,j)=>{const id=`d${n}p${j+1}`,k=P().checks[id];
