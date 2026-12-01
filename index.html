@@ -142,6 +142,31 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .recap .grand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.recap .grand div{background:color-mix(in srgb,var(--yel) 18%,transparent);border-radius:12px;padding:10px 8px;min-width:0}
 .recap .grand b{display:block;font-size:clamp(12.5px,3.3vw,19px);letter-spacing:-.2px;font-variant-numeric:tabular-nums}.recap .grand small{color:var(--mut);font-size:12px}
 .recap .showS{display:none}@media (max-width:520px){.recap .hideS{display:none}.recap .showS{display:block}}
+nav a{display:flex;align-items:center;justify-content:center;gap:6px}nav a .cnt{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;min-width:20px}
+.bsum{display:grid;gap:8px}.bsum .who2{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--red) 7%,transparent)}
+.bsum .who2.ok{background:color-mix(in srgb,var(--ok) 10%,transparent)}.bsum img,.bsum .ini,.bill .pchip img,.bill .pchip .ini{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+.bsum .ini,.bill .ini{display:inline-grid;place-items:center;background:var(--yel);color:#3a1a00;font-weight:800}
+.bsum ul{margin:2px 0 0;padding-left:18px;font-size:14px}.bsum li{margin:2px 0}
+.bills{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:b}
+.bill{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.bill.empty{opacity:.82}.bill.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.bill.dirty{border-color:var(--yel)}
+.bill .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bill .no{font-weight:800;color:var(--red);min-width:28px}
+.bill .st{margin-left:auto;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--mut)}
+.bill .st.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.bill .st.no2{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--redd)}
+.bill .f{display:grid;grid-template-columns:1.4fr 1fr .9fr;gap:8px}@media(max-width:560px){.bill .f{grid-template-columns:1fr 1fr}.bill .f .w{grid-column:1/-1}}
+.bill label{font-size:12px;color:var(--mut);font-weight:600;display:grid;gap:3px}
+.bill input[type=text]{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.bill .pay{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.bill .pchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.bill .pchip img,.bill .pchip .ini{width:26px;height:26px;font-size:12px}
+.bill .pchip[aria-pressed=true]{background:color-mix(in srgb,var(--ok) 16%,transparent);border-color:var(--ok);font-weight:700}
+.bill .pchip[aria-pressed=true]::after{content:"✓";color:var(--ok);font-weight:800}
+.bill .pchip.payee{opacity:.55;cursor:default;border-style:dashed}.bill .pchip.payee::after{content:"penerima";font-size:11px;color:var(--mut)}
+.bill .bot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}.bill .bot .lft{color:var(--redd);font-weight:600}.bill .bot .lft.ok{color:var(--ok)}
+.bill .sv{margin-left:auto;font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:99px;border:0;background:var(--line);color:var(--mut);cursor:pointer}
+.bill .del{font:inherit;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}.bill .st+.del{margin-left:6px}
+.addb{display:block;width:100%;margin-top:12px;padding:13px;border-radius:14px;border:2px dashed var(--red);background:color-mix(in srgb,var(--red) 6%,transparent);color:var(--redd);font:inherit;font-weight:800;font-size:16px;cursor:pointer}.addb:disabled{opacity:.5;cursor:default}
+.bill.dirty .sv{background:var(--red);color:#fff}.bill .sv:disabled{cursor:default}
 </style><script>window.dbReady=new Promise((res,rej)=>{window.__dbRes=res;window.__dbRej=rej;setTimeout(()=>rej(new Error("timeout")),15000)});</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -163,6 +188,7 @@ try{
   <p class="sub" id="status">Berempat · semua harga per orang dalam rupiah</p>
   <div class="me"><span class="melab" id="meLab">Siapa kamu?</span><div class="who" id="who" role="radiogroup" aria-label="Pilih nama"></div><select id="meSel" hidden aria-hidden="true"><option value="">Pilih nama…</option></select></div>
 </div></header>
+<nav aria-label="Menu"><div class="wrap"><a href="#jadwal" id="navJadwal">Jadwal</a><a href="#bayar" id="navBayar">Pembayaran <span class="cnt" id="billCnt" hidden></span></a></div></nav>
 <div class="wrap">
   <div id="banner"></div>
   <section id="v-jadwal">
@@ -184,6 +210,14 @@ try{
       <span class="parr" aria-hidden="true">↗</span>
     </a>
     <p class="muted">Isi kolom "Habis" dengan biaya sebenarnya, kosongkan kalau belum. Centang dan isian dibagikan ke semua anggota. Estimasi total per orang: <b id="tot"></b> (di luar tiket pesawat).</p>
+  </section>
+  <section id="v-bayar" hidden>
+    <h2>Siapa yang belum bayar ne bangsat!</h2>
+    <div class="card bsum" id="billSum"></div>
+    <h2>Daftar tagihan</h2>
+    <p class="muted" style="margin:0">Ketuk <b>+ Tambah tagihan</b>, isi <b>bayar apa</b>, <b>bayar ke siapa</b>, dan jumlahnya, lalu ketuk <b>Simpan</b>. Ketuk nama untuk menandai sudah bayar (langsung tersimpan). Daftar ini dibagikan ke semua anggota.</p>
+    <ol class="bills" id="bills"></ol>
+    <button type="button" class="addb" id="addBill">+ Tambah tagihan</button>
   </section>
   <section id="v-setup" hidden>
     <h2>Siapa saja yang ikut?</h2>
@@ -238,9 +272,60 @@ async function write(fn){if(!db){banner("Penyimpanan bersama belum tersambung.")
 function needMe(){if(!me){banner("Ketuk fotomu dulu di bagian atas.");$("meSel").focus();return true}return false}
 
 /* routing */
-function route(){let v="jadwal";
+// ===== Pembayaran =====
+const NB=99,bid=i=>"b"+String(i+1).padStart(2,"0");let bills={},bDraft={},bTyping=false,bPend=false,bOpen=new Set(),bDel="";
+const bIds=()=>{const s=new Set([...Object.keys(bills).filter(k=>filled(bills[k])),...bOpen]);return[...s].filter(k=>/^b\d\d$/.test(k)).sort()};
+const avaHTML=n=>{const s=AVATAR[String(n).toLowerCase().trim()];return s?`<img src="${s}" alt="">`:`<span class="ini">${esc(String(n).trim().charAt(0).toUpperCase())}</span>`};
+const normN=s=>String(s||"").toLowerCase().trim();
+const bGet=id=>{const b=bills[id]||{},d=bDraft[id]||{};return{what:d.what??(b.what||""),to:d.to??(b.to||""),amt:d.amt??(b.amt||""),paid:{...(b.paid||{})}}};
+const owes=b=>S.members.filter(n=>normN(n)!==normN(b.to));
+const filled=b=>!!(String(b.what).trim()||String(b.to).trim());
+function renderBills(){if(!$("bills"))return;if(bTyping){bPend=true;return}
+ const L=[];let unpaidCnt=0;
+ const ids=bIds();
+ $("bills").innerHTML=ids.map((id,i)=>{const b=bGet(id),dirty=!!bDraft[id],f=filled(b),ow=owes(b),left=ow.filter(n=>!b.paid[normN(n)]),done=f&&ow.length&&!left.length;
+  if(f)unpaidCnt+=left.length;
+  const st=!f?`<span class="st">kosong</span>`:done?`<span class="st ok">Lunas</span>`:`<span class="st no2">${left.length} belum</span>`;
+  const chips=S.members.map(n=>{const isP=normN(n)===normN(b.to)&&normN(b.to);const on=!!b.paid[normN(n)];return`<button type="button" class="pchip${isP?" payee":""}" data-bid="${id}" data-n="${esc(n)}" aria-pressed="${!isP&&on}" ${isP||readOnly?"disabled":""}>${avaHTML(n)}${esc(n)}</button>`}).join("");
+  return`<li class="bill${f?"":" empty"}${done?" done":""}${dirty?" dirty":""}" data-bid="${id}"><div class="top"><span class="no">#${i+1}</span>${st}${bills[id]&&filled(bills[id])?`<button type="button" class="del" data-del="${id}" ${readOnly?"disabled":""}>${bDel===id?"Yakin hapus?":"Hapus"}</button>`:`<button type="button" class="del" data-cancel="${id}">Batal</button>`}</div>
+  <div class="f"><label class="w">Bayar apa<input type="text" data-k="what" maxlength="80" placeholder="mis. Airbnb 23–25 Jan" value="${esc(b.what)}" ${readOnly?"disabled":""}></label>
+  <label>Bayar ke siapa<input type="text" data-k="to" maxlength="30" list="memList" placeholder="mis. Ipan" value="${esc(b.to)}" ${readOnly?"disabled":""}></label>
+  <label>Jumlah / orang<input type="text" data-k="amt" inputmode="numeric" maxlength="14" placeholder="Rp" value="${b.amt?rp(+b.amt).replace("Rp",""):""}" ${readOnly?"disabled":""}></label></div>
+  <div class="pay">${chips}</div>
+  <div class="bot"><span class="lft${done?" ok":""}">${!f?"":done?"Semua sudah bayar 🎉":"Belum: "+esc(left.join(", "))}</span><button type="button" class="sv" data-save="${id}" ${dirty&&!readOnly?"":"disabled"}>${dirty?"Simpan":"Tersimpan"}</button></div></li>`}).join("")+(ids.length?"":`<li class="muted" style="padding:6px 2px">Belum ada tagihan. Ketuk <b>+ Tambah tagihan</b> untuk mulai.</li>`);
+ $("addBill").disabled=readOnly||ids.length>=NB;
+ $("memList")||document.body.insertAdjacentHTML("beforeend",`<datalist id="memList"></datalist>`);$("memList").innerHTML=S.members.map(n=>`<option value="${esc(n)}">`).join("");
+ // ringkasan per orang
+ const per=S.members.map(n=>{const items=[];ids.forEach((id,i)=>{const b=bGet(id);if(!filled(b))return;if(normN(b.to)===normN(n))return;if(!b.paid[normN(n)])items.push(`<li><b>${esc(b.what||"Tagihan #"+(i+1))}</b>${b.to?" → bayar ke <b>"+esc(b.to)+"</b>":""}${b.amt?" · "+rp(+b.amt):""}</li>`)});return{n,items}});
+ const any=per.some(p=>p.items.length);
+ $("billSum").innerHTML=!S.members.length?`<div class="muted">Belum ada anggota.</div>`:!ids.some(id=>filled(bGet(id)))?`<div class="muted">Belum ada tagihan. Ketuk <b>+ Tambah tagihan</b> di bawah untuk mulai.</div>`:
+  per.map(p=>`<div class="who2${p.items.length?"":" ok"}">${avaHTML(p.n)}<div><b>${esc(p.n)}</b> ${p.items.length?`<span class="neg">· ${p.items.length} belum dibayar</span><ul>${p.items.join("")}</ul>`:`<span class="pos">· sudah lunas semua</span>`}</div></div>`).join("");
+ const c=$("billCnt");c.hidden=!unpaidCnt;c.textContent=unpaidCnt}
+$("bills").addEventListener("focusin",e=>{if(e.target.matches("input[data-k]"))bTyping=true});
+$("bills").addEventListener("focusout",e=>{if(e.target.matches("input[data-k]")){bTyping=false;if(bPend){bPend=false;setTimeout(renderBills,0)}}});
+$("bills").addEventListener("input",e=>{const t=e.target;if(!t.matches("input[data-k]"))return;const li=t.closest(".bill"),id=li.dataset.bid,k=t.dataset.k;
+ let v=t.value;if(k==="amt"){const d=v.replace(/\D/g,"").slice(0,12);v=d;t.value=d?(+d).toLocaleString("id-ID"):""}
+ const cur=bGet(id);bDraft[id]={what:cur.what,to:cur.to,amt:cur.amt,...(bDraft[id]||{}),[k]:v};li.classList.add("dirty");const sv=li.querySelector(".sv");sv.disabled=false;sv.textContent="Simpan"});
+$("bills").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-k]")){e.preventDefault();e.target.closest(".bill").querySelector(".sv").click()}});
+async function saveBill(id,extra){const old=bills[id]||{},d=bDraft[id]||{};
+ const body={what:String(d.what??old.what??"").trim().slice(0,80),to:String(d.to??old.to??"").trim().slice(0,30),amt:+(d.amt??old.amt??0)||0,paid:{...(old.paid||{}),...(extra||{})},by:me||"",at:Date.now()};
+ for(const k in body.paid)if(!body.paid[k])delete body.paid[k];
+ bills[id]=body;const ok=await write(()=>db.doc("bills/"+id).set(body));if(ok){delete bDraft[id];if(filled(body))bOpen.delete(id)}return ok}
+$("addBill").addEventListener("click",()=>{const used=new Set(bIds());let id="";for(let i=0;i<NB;i++){if(!used.has(bid(i))&&!(bills[bid(i)]&&filled(bills[bid(i)]))){id=bid(i);break}}if(!id)return;
+ bOpen.add(id);bDraft[id]={what:"",to:"",amt:""};bTyping=false;bPend=false;renderBills();const li=$("bills").querySelector(`li[data-bid="${id}"]`);if(li){li.classList.add("dirty");li.scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"});const inp=li.querySelector('input[data-k="what"]');inp&&inp.focus({preventScroll:true})}});
+$("bills").addEventListener("click",async e=>{const cn=e.target.closest("[data-cancel]");if(cn){const id=cn.dataset.cancel;bOpen.delete(id);delete bDraft[id];bTyping=false;bPend=false;renderBills();return}
+ const dl=e.target.closest("[data-del]");if(dl){const id=dl.dataset.del;if(bDel!==id){bDel=id;renderBills();setTimeout(()=>{if(bDel===id){bDel="";renderBills()}},4000);return}
+  bDel="";const keep=bills[id];delete bills[id];bOpen.delete(id);delete bDraft[id];bTyping=false;bPend=false;renderBills();if(!await write(()=>db.doc("bills/"+id).delete())){bills[id]=keep;renderBills()}return}
+ const sv=e.target.closest("[data-save]");
+ if(sv){const id=sv.dataset.save;sv.disabled=true;sv.textContent="Menyimpan…";bTyping=false;bPend=false;const r=sv.getBoundingClientRect();if(await saveBill(id)){renderBills();coinPop&&coinPop(r)}else renderBills();return}
+ const ch=e.target.closest(".pchip");if(!ch||ch.disabled)return;const id=ch.dataset.bid,k=normN(ch.dataset.n),on=ch.getAttribute("aria-pressed")!=="true";
+ ch.setAttribute("aria-pressed",on);bTyping=false;bPend=false;
+ const b=bGet(id);if(on){const left=owes(b).filter(n=>normN(n)!==k&&!b.paid[normN(n)]);if(!left.length&&filled(b)){const r=ch.closest(".bill").getBoundingClientRect();celebrate&&celebrate(r)}}
+ await saveBill(id,{[k]:on});renderBills()});
+function route(){let v=location.hash==="#bayar"?"bayar":"jadwal";
  const setup=db&&S.loaded&&S.members.length<2&&!readOnly;
- for(const k of ["jadwal","setup"])$("v-"+k).hidden=setup?k!=="setup":k!==v;}
+ for(const k of ["jadwal","bayar","setup"])$("v-"+k).hidden=setup?k!=="setup":k!==v;
+ $("navJadwal").toggleAttribute("aria-current",v==="jadwal");$("navBayar").toggleAttribute("aria-current",v==="bayar");if(v==="bayar")renderBills()}
 addEventListener("hashchange",route);
 
 /* jadwal */
@@ -385,7 +470,7 @@ $("setupForm").addEventListener("submit",async e=>{e.preventDefault();const name
  if(names.length<2)return;await write(()=>db.doc("trip/members").set({names}))});
 
 
-function renderAll(){renderMembers();renderStops();route();}
+function renderAll(){renderMembers();renderStops();renderBills();route();}
 renderDays();renderAll();
 
 /* data bersama */
@@ -398,6 +483,7 @@ renderDays();renderAll();
  db.doc("trip/members").onSnapshot(s=>{okSnap(s);S.loaded=true;S.members=s.exists?(s.data().names||[]).map(String).slice(0,8):[];if(me&&!S.members.includes(me))me="";renderAll()},err);
  db.collection("checks").onSnapshot(s=>{S.checks={};s.docs.forEach(d=>S.checks[d.id]=d.data());renderStops()},err);
  db.collection("personal").onSnapshot(s=>{pers={};s.docs.forEach(d=>{const v=d.data();pers[d.id]={items:{...(v.items||{})},checks:{...(v.checks||{})},notes:typeof v.notes==="string"?v.notes:""}});renderStops()},err);
+ db.collection("bills").onSnapshot(s=>{bills={};s.docs.forEach(d=>{const v=d.data()||{};bills[d.id]={what:String(v.what||""),to:String(v.to||""),amt:+v.amt||0,paid:{...(v.paid||{})}}});renderBills()},err);
  db.doc("trip/settings").onSnapshot(s=>{{const r=s.exists?+s.data().rpv:0;S.rate=r>=0.1&&r<=5?r:null}renderStops()},err);
  const u=null;
   renderStops();
