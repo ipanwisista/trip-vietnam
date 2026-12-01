@@ -134,6 +134,14 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 #dayIco{position:absolute;top:50%;left:30px;height:42px;margin-top:-24px;transform:translateX(-50%);display:block;transition:left .45s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
 #dayIco img{height:42px;width:auto;max-width:76px;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 @media(prefers-reduced-motion:reduce){#dayIco{transition:none}}
+.recap h3{margin:0 0 4px;font-size:18px}.recap table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.recap th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}.recap th:first-child{text-align:left}
+.recap td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.recap td:first-child{text-align:left;white-space:normal}
+.recap tbody tr{cursor:pointer}.recap tbody tr:hover{background:color-mix(in srgb,var(--yel) 14%,transparent)}.recap tr.cur td:first-child b{color:var(--red)}
+.recap td small{display:block;color:var(--mut);font-size:12px}.recap tfoot td{font-weight:800;border-bottom:0;padding-top:12px}
+.recap .grand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.recap .grand div{background:color-mix(in srgb,var(--yel) 18%,transparent);border-radius:12px;padding:10px 8px;min-width:0}
+.recap .grand b{display:block;font-size:clamp(12.5px,3.3vw,19px);letter-spacing:-.2px;font-variant-numeric:tabular-nums}.recap .grand small{color:var(--mut);font-size:12px}
+.recap .showS{display:none}@media (max-width:520px){.recap .hideS{display:none}.recap .showS{display:block}}
 </style><script>window.dbReady=new Promise((res,rej)=>{window.__dbRes=res;window.__dbRej=rej;setTimeout(()=>rej(new Error("timeout")),15000)});</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -164,6 +172,7 @@ try{
     <div class="card" id="daySum"></div>
     <div class="bring" id="bring"></div>
     <ol class="stops" id="stops"></ol>
+    <div class="card recap" id="recap"></div>
     <a class="photos" href="https://drive.google.com/drive/folders/1ADm4kPahnRHBmIW2riVrhx4mgrSm5slP?usp=sharing" target="_blank" rel="noopener">
       <span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="3" width="14.5" height="12" rx="2"/><path d="M3 7.5v11a2 2 0 0 0 2 2h11"/><circle cx="11" cy="7.3" r="1.4"/><path d="M6.5 13.2l3.6-3.6 3 3 2.4-2.4 5.5 5.3"/></svg></span>
       <span class="ptxt"><b>Album foto <span id="photoDay">Hari 1</span></b><small>Upload &amp; lihat foto-foto kita di Google Drive · folder sama untuk Hari 1–7</small></span>
@@ -263,12 +272,24 @@ function renderBring(){const n=sel+1,dis=!me||readOnly,ta=$("bNotes");
   return`<div class="brow ${k?"done":""}"><span class="ico ${b[0]}" aria-hidden="true">${ICO[b[0]]}</span><span><b>${b[1]}${k?'<span class="mini">OK</span>':""}</b><small>${b[2]}</small></span><button class="chk" data-id="${id}" data-own="1" aria-label="${k?"Batalkan centang":"Tandai sudah"}: ${b[1]}" ${dis?"disabled":""}>✓</button></div>`}).join("")+
   `<label class="sr" for="bNotes" style="font-size:13px;color:var(--mut);font-weight:500">Daftar barang pribadi${me?" "+esc(me):""} (berlaku untuk semua hari)</label><textarea id="bNotes" maxlength="1500" placeholder="${me?"mis. charger, power bank, jaket tebal untuk Sapa, obat pribadi, sikat gigi":"Pilih namamu dulu di bagian atas"}" ${dis?"disabled":""}></textarea>`;
  $("bNotes").value=P().notes||""}
+function renderRecap(){const el=$("recap");if(!el)return;
+ if(!me){el.innerHTML=`<h3>Rekap pengeluaran</h3><div class="muted">Ketuk fotomu di bagian atas untuk melihat rekap pengeluaranmu.</div>`;return}
+ const it=P().items;let tp=0,ts=0;
+ const rows=DAYS.map((d,i)=>{const n=i+1,p=dayCost(d),s=daySpent(it,n),df=p-s;tp+=p;ts+=s;const dt=new Date(d.d+"T12:00:00+07:00");
+  return`<tr data-i="${i}" class="${i===sel?"cur":""}"><td><b>Hari ${n}</b><small>${dt.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Ho_Chi_Minh"})}</small></td><td class="hideS">${rp(p)}</td><td>${s?rp(s):"–"}<small>${s?dong(s):""}</small><small class="showS">maks ${rp(p)}</small></td><td class="${s?(df>=0?"pos":"neg"):"muted"}">${s?(df>=0?rp(df):"−"+rp(-df)):"–"}</td></tr>`}).join("");
+ const left=tp-ts;
+ el.innerHTML=`<h3>Rekap pengeluaran ${esc(me)}</h3><div class="muted">Total tiap hari dan sisa budget. Ketuk baris untuk membuka harinya.</div>
+ <div class="grand"><div><small>Budget total</small><b>${rp(tp)}</b><small>${dong(tp)}</small></div><div><small>Total keluar</small><b>${rp(ts)}</b><small>${dong(ts)}</small></div><div><small>${left>=0?"Sisa budget":"Lewat budget"}</small><b class="${left>=0?"pos":"neg"}">${rp(Math.abs(left))}</b><small>${dong(Math.abs(left))}</small></div></div>
+ <div class="bar ${left<0?"over":""}" style="margin:6px 0 12px"><span style="width:${tp?Math.min(100,ts/tp*100):0}%"></span></div>
+ <table><thead><tr><th>Hari</th><th class="hideS">Budget</th><th>Keluar</th><th>Sisa</th></tr></thead><tbody>${rows}</tbody>
+ <tfoot><tr><td>Total</td><td class="hideS">${rp(tp)}</td><td>${rp(ts)}</td><td class="${left>=0?"pos":"neg"}">${left>=0?rp(left):"−"+rp(-left)}</td></tr></tfoot></table>`}
+document.addEventListener("click",e=>{const tr=e.target.closest("#recap tbody tr");if(!tr)return;const b=$("days").querySelector(`button[data-i="${tr.dataset.i}"]`);if(b){b.click();window.scrollTo({top:0,behavior:calm()?"auto":"smooth"})}});
 function renderDaySum(){const n=sel+1,plan=dayCost(DAYS[sel]),el=$("daySum");
- if(!me){el.innerHTML=`<div class="muted">Ketuk fotomu di bagian atas untuk membuka catatan pengeluaranmu sendiri.</div>`;return}
+ if(!me){el.innerHTML=`<div class="muted">Ketuk fotomu di bagian atas untuk membuka catatan pengeluaranmu sendiri.</div>`;renderRecap();return}
  const it=P().items,sp=daySpent(it,n),df=plan-sp,all=DAYS.reduce((a,_,i)=>a+daySpent(it,i+1),0);
  el.innerHTML=`<div class="sumrow"><div><div class="muted">${esc(me)} sudah keluar hari ini</div><div class="big">${rp(sp)}</div><div class="muted">${dong(sp)}</div></div><div style="text-align:right"><div class="muted">maks ${both(plan)}</div><div class="${df>=0?"pos":"neg"}" style="font-size:18px">${df>=0?"Sisa "+rp(df):"Lewat "+rp(-df)}</div><div class="muted">${dong(Math.abs(df))}</div></div></div>
  <div class="bar ${df<0?"over":""}" style="margin:10px 0 4px"><span style="width:${plan?Math.min(100,sp/plan*100):sp?100:0}%"></span></div>
- <div class="muted">Seluruh trip: ${rp(all)} dari ${rp(BUDGET)} (${dong(BUDGET)}) · kurs 1 ₫ = Rp${String(RPV()).replace(".",",")} · catatan milik ${esc(me)}</div>`}
+ <div class="muted">Seluruh trip: ${rp(all)} dari ${rp(BUDGET)} (${dong(BUDGET)}) · kurs 1 ₫ = Rp${String(RPV()).replace(".",",")} · catatan milik ${esc(me)}</div>`;renderRecap()}
 let saving=Promise.resolve();
 function savePriv(){const name=me,body={name,items:{...P().items},checks:{...P().checks},notes:P().notes||""};pers[slug(name)]=body;
  saving=saving.then(()=>write(()=>db.doc("personal/"+slug(name)).set(body)))}
